@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "lacuna.workspaces",
   "name": "Better Workspaces",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Lacuna Research",
   "description": "The bar's workspace row, with a settings panel: how many workspaces always show, wrap-around and direction for three-finger swipes and for scrolling the row, numbers or dots, and the workspace switch animation. Right-click the row to open it.",
   "kinds": [
