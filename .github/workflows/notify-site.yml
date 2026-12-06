@@ -1,0 +1,24 @@
+name: Notify site
+
+# Starts the landing-page update at omarchy.lacunaresearch.com
+# (Lacuna-Research/omarchy-site) whenever a release is published.
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start omarchy-site update
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh workflow run update-from-release.yml \
+            -R Lacuna-Research/omarchy-site \
+            -f tag="$TAG"
