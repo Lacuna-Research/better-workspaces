@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "lacuna.workspaces",
+  "name": "Workspace Slider Config",
+  "version": "1.0.0",
+  "author": "Lacuna Research",
+  "description": "The bar's workspace row, with a settings panel: how many workspaces always show, wrap-around and direction for three-finger swipes and for scrolling the row, numbers or dots, and the workspace switch animation. Right-click the row to open it.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Workspaces.qml"
+  },
+  "barWidget": {
+    "displayName": "Workspace Slider",
+    "description": "Workspace row with its own settings panel",
+    "category": "Compositor",
+    "aliases": [
+      "workspaces",
+      "workspace slider",
+      "desktops"
+    ],
+    "allowMultiple": false,
+    "defaults": {
+      "alwaysShown": 5,
+      "wrapSwipes": true,
+      "wrapScroll": false,
+      "labels": "numbers",
+      "reverseSwipes": false,
+      "animation": "slide"
+    },
+    "schema": [
+      {
+        "key": "alwaysShown",
+        "type": "integer",
+        "label": "Workspaces always shown",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "defaultValue": 5
+      },
+      {
+        "key": "wrapSwipes",
+        "type": "boolean",
+        "label": "Three-finger swipes wrap around",
+        "defaultValue": true
+      },
+      {
+        "key": "reverseSwipes",
+        "type": "boolean",
+        "label": "Reverse three-finger swipe direction",
+        "defaultValue": false
+      },
+      {
+        "key": "wrapScroll",
+        "type": "boolean",
+        "label": "Scrolling the row wraps around",
+        "defaultValue": false
+      },
+      {
+        "key": "labels",
+        "type": "enum",
+        "label": "Labels",
+        "options": [
+          "numbers",
+          "dots"
+        ],
+        "defaultValue": "numbers"
+      },
+      {
+        "key": "animation",
+        "type": "enum",
+        "label": "Workspace switch animation",
+        "options": [
+          "slide",
+          "slidefade",
+          "fade",
+          "vertical",
+          "snappy",
+          "instant"
+        ],
+        "defaultValue": "slide"
+      }
+    ]
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.workspaces"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/Lacuna-Research/better-workspaces"
+}
