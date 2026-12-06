@@ -20,5 +20,7 @@
   "animation.fade": "Fade",
   "animation.vertical": "Vertical Slide",
   "animation.snappy": "Snappy",
-  "animation.instant": "Instant"
+  "animation.instant": "Instant",
+  "link.website": "LacunaResearch.com",
+  "link.github": "GitHub"
 }

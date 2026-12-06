@@ -287,6 +287,46 @@ Panel {
             onChanged: function(v) { root.cursor = 5; root.setAnimation(v) }
           }
         }
+
+        PanelSeparator { width: parent.width; foreground: root.foreground }
+
+        // ---- Footer: who makes it, and where the code lives.
+        Row {
+          id: footer
+          anchors.horizontalCenter: parent.horizontalCenter
+          spacing: Style.space(14)
+
+          Repeater {
+            model: [
+              { label: strings.t("link.website"), url: "https://lacunaresearch.com" },
+              { label: strings.t("link.github"), url: "https://github.com/Lacuna-Research/better-workspaces" }
+            ]
+
+            Text {
+              required property var modelData
+              textFormat: Text.PlainText
+              text: modelData.label
+              color: linkMouse.containsMouse
+                ? root.accent
+                : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.6)
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.caption
+              font.underline: linkMouse.containsMouse
+
+              MouseArea {
+                id: linkMouse
+                anchors.fill: parent
+                anchors.margins: -Style.space(4)
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                  Qt.openUrlExternally(modelData.url)
+                  root.close()
+                }
+              }
+            }
+          }
+        }
       }
     }
   }
