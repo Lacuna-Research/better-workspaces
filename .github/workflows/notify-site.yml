@@ -1,7 +1,8 @@
 name: Notify site
 
-# Starts the landing-page update at omarchy.lacunaresearch.com
-# (Lacuna-Research/omarchy-site) whenever a release is published.
+# Pushes the release tag to Lacuna-Research/omarchy-site (.release-tag), which
+# starts the Claude update of omarchy.lacunaresearch.com there. Authenticates
+# with SITE_DEPLOY_KEY, a deploy key that can write only to omarchy-site.
 
 on:
   release:
@@ -14,11 +15,25 @@ jobs:
     if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
     runs-on: ubuntu-latest
     steps:
-      - name: Start omarchy-site update
+      - name: Push release tag to omarchy-site
         env:
-          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+          SITE_DEPLOY_KEY: ${{ secrets.SITE_DEPLOY_KEY }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          gh workflow run update-from-release.yml \
-            -R Lacuna-Research/omarchy-site \
-            -f tag="$TAG"
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SITE_DEPLOY_KEY" > ~/.ssh/site_key && chmod 600 ~/.ssh/site_key
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/site_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone --depth 1 git@github.com:Lacuna-Research/omarchy-site.git site
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '%s\n' "$TAG" > .release-tag
+          git add .release-tag
+          git diff --cached --quiet && { echo "Already at $TAG"; exit 0; }
+          git commit -m "Better Workspaces $TAG released"
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
