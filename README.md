@@ -16,6 +16,8 @@ configure. Right-click the row to open its settings panel:
 The panel works from the keyboard too: ↑/↓ picks a row, ←/→ changes it,
 Enter or Space flips it, 1–9 and 0 set the count, and Esc closes it.
 
+<p align="center"><img src="docs/panel.png" width="351" alt="The Better Workspaces settings panel: workspaces always shown, switches for wrapping and reversing three-finger swipes and wrapping scroll on the bar, numbers or dots for labels, and the switch animation menu."></p>
+
 ## Install
 
 ```bash
