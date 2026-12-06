@@ -68,4 +68,4 @@ Plugins can't add rows to the Omarchy menu, but you can. Paste these into
 
 ## License
 
-MIT. See `LICENSE`. Parts are copied from Omarchy (MIT, David Heinemeier Hansson).
+MIT. See `LICENSE`. Workspaces.qml began as a copy of Omarchy's workspace widget (MIT, David Heinemeier Hansson); see `NOTICE`.
