@@ -3,7 +3,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Workspace Slider Config: the settings for the workspace row, in a panel
+// Better Workspaces: the settings for the workspace row, in a panel
 // that grows out of the row. Workspaces.qml owns the settings and the bar
 // slot; this panel only shows them and asks the widget to change them.
 //

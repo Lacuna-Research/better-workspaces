@@ -1,5 +1,5 @@
 {
-  "title": "Workspace Slider",
+  "title": "Better Workspaces",
   "subtitle": "Right-click the workspace row to open this panel",
   "alwaysShown": "Workspaces always shown",
   "alwaysShown.description": "Workspaces past this number appear only while they have windows. Swipes loop over the same set.",

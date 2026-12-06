@@ -1,4 +1,4 @@
-# Workspace Slider Config
+# Better Workspaces
 
 An Omarchy bar plugin that replaces the bar's workspace row with one you can
 configure. Right-click the row to open its settings panel:

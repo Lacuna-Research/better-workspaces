@@ -4,7 +4,7 @@
 // plugin needs nothing in ~/.config/hypr. A Hyprland reload throws all of it
 // away, so Workspaces.qml sends it again after every `configreloaded` event.
 //
-// Three-finger left/right swipes go to WorkspaceSlider.cycle, which reads its
+// Three-finger left/right swipes go to BetterWorkspaces.cycle, which reads its
 // settings from the global table at swipe time: changing a setting only
 // rewrites the table, and the gestures are registered once per Lua state.
 
@@ -41,8 +41,8 @@ function lua(settings) {
   var reverse = s.reverseSwipes === true
   return [
     "(function()",
-    "  WorkspaceSlider = WorkspaceSlider or {}",
-    "  local ws = WorkspaceSlider",
+    "  BetterWorkspaces = BetterWorkspaces or {}",
+    "  local ws = BetterWorkspaces",
     "  ws.alwaysShown = " + count,
     "  ws.wrapSwipes = " + wrap,
     "  ws.reverseSwipes = " + reverse,
@@ -73,8 +73,8 @@ function lua(settings) {
     "    ws.installed = true",
     "    pcall(hl.gesture, { fingers = 3, direction = \"left\", action = \"unset\" })",
     "    pcall(hl.gesture, { fingers = 3, direction = \"right\", action = \"unset\" })",
-    "    hl.gesture({ fingers = 3, direction = \"left\", action = function() WorkspaceSlider.cycle(-1) end })",
-    "    hl.gesture({ fingers = 3, direction = \"right\", action = function() WorkspaceSlider.cycle(1) end })",
+    "    hl.gesture({ fingers = 3, direction = \"left\", action = function() BetterWorkspaces.cycle(-1) end })",
+    "    hl.gesture({ fingers = 3, direction = \"right\", action = function() BetterWorkspaces.cycle(1) end })",
     "  end",
     "  " + animationLua(s.animation),
     "end)()"

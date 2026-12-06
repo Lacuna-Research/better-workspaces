@@ -17,7 +17,7 @@ BarWidget {
   // numbered 1-10, and the one that monitor shows, whichever monitor has focus.
   readonly property int slots: 10
 
-  // ---- Workspace Slider settings, kept in this widget's shell.json entry.
+  // ---- Better Workspaces settings, kept in this widget's shell.json entry.
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   readonly property string entryId: "lacuna.workspaces"
