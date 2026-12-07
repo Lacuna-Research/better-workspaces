@@ -46,8 +46,13 @@ The plugin is a clone of Omarchy's built-in `omarchy.workspaces` widget
 
 ## Removing it
 
-`omarchy bar reset` or putting `omarchy.workspaces` back on the bar removes
-the row. Then run `hyprctl reload` to restore Omarchy's own swipes and
+```bash
+omarchy plugin remove lacuna.workspaces
+hyprctl reload
+```
+
+Removing the plugin deletes its folder and puts Omarchy's own workspace row
+back where it was; `hyprctl reload` restores Omarchy's own swipes and
 animation.
 
 ## Optional: Omarchy menu entries
