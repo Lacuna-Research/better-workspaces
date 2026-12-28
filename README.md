@@ -44,6 +44,12 @@ omarchy bar set lacuna.workspaces animation fade
 The plugin is a clone of Omarchy's built-in `omarchy.workspaces` widget
 (`omarchy plugin clone`). Compare it with Omarchy's version after updates.
 
+The swipe code in `Hypr.js` has tests, which need Node and `lua`:
+
+```bash
+node --test tests/*.test.mjs
+```
+
 ## Removing it
 
 ```bash
