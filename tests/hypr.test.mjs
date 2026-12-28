@@ -22,7 +22,7 @@ local function show(id)
   monitor.active_workspace = world[#world]
 end
 
-minted, relative, gestures, animation = 0, nil, {}, nil
+minted, relative, gestures, animation, base = 0, nil, {}, nil, 0
 hl = {
   get_active_monitor = function() return monitor end,
   get_workspaces = function() return world end,
@@ -36,8 +36,8 @@ hl = {
 }
 -- Omarchy's focus() records a keybinding expression each time it is called.
 o = { workspaces = {
-  workspace_id = function(_, slot) return slot end,
-  focus = function(slot) minted = minted + 1 return function() show(slot) end end,
+  workspace_id = function(_, slot) return base + slot end,
+  focus = function(slot) minted = minted + 1 return function() show(base + slot) end end,
 } }
 `
 
@@ -71,6 +71,11 @@ test("swipes reach workspaces visiting from an unplugged monitor, after the moni
   const visitors = "add(14, monitor) add(12, monitor) show(3)"
   assert.equal(run({ alwaysShown: 3 }, `${visitors} ${swipes("right", 4)}`), "12 14 1 2")
   assert.equal(run({ alwaysShown: 3 }, `${visitors} show(1) ${swipes("left", 3)}`), "14 12 3")
+})
+
+test("a second monitor's own workspaces come first, then visitors with lower and higher ids", () => {
+  const setup = "base = 10 add(25, monitor) add(2, monitor) add(17, monitor) show(11)"
+  assert.equal(run({ alwaysShown: 3 }, `${setup} ${swipes("right", 6)}`), "12 13 17 2 25 11")
 })
 
 test("swipes skip special workspaces and those on another monitor", () => {
