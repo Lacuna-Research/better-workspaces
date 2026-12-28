@@ -8,7 +8,7 @@ import { test } from "node:test"
 import vm from "node:vm"
 
 const source = readFileSync(new URL("../Icons.js", import.meta.url), "utf8").replace(/^\.pragma library$/m, "")
-const { claimingEntry, browserIds, group } = vm.runInNewContext(`${source}\n;({ claimingEntry, browserIds, group })`)
+const { claimingEntry, browserIds, iconNames, group } = vm.runInNewContext(`${source}\n;({ claimingEntry, browserIds, iconNames, group })`)
 
 const entries = [
   { id: "brave-browser", startupClass: "brave-browser", execString: "brave %U" },
@@ -16,7 +16,11 @@ const entries = [
   { id: "Google Messages", startupClass: "chrome-messages.google.com__web_conversations-Default", execString: "" },
   { id: "Reminders", startupClass: "chrome-www.icloud.com__reminders_-Default", execString: "" },
   { id: "Notes", startupClass: "chrome-www.icloud.com__notes_-Default", execString: "" },
-  { id: "btop-tui", startupClass: "", execString: "xdg-terminal-exec --app-id=TUI.float -e btop" },
+  { id: "Disk Usage", startupClass: "", execString: "xdg-terminal-exec --app-id=TUI.disk -e dust -r" },
+  { id: "Docker", startupClass: "", execString: "xdg-terminal-exec --app-id=TUI.float -e lazydocker" },
+  { id: "Notes TUI", startupClass: "", execString: "xdg-terminal-exec --app-id=TUI.float -e notes" },
+  { id: "btop", startupClass: "", execString: "btop", command: ["/usr/bin/btop"], runInTerminal: true },
+  { id: "foo-gui", startupClass: "", execString: "foo", command: ["foo"], runInTerminal: false },
 ]
 const claimed = appId => claimingEntry(appId, entries)?.id ?? null
 
@@ -39,8 +43,23 @@ test("a host is not confused with one that starts the same way", () => {
 })
 
 test("a terminal app is matched by the app id its launcher passes", () => {
-  assert.equal(claimed("TUI.float"), "btop-tui")
+  assert.equal(claimed("TUI.disk"), "Disk Usage")
   assert.equal(claimed("TUI"), null)
+})
+
+test("terminal apps that share an app id are never guessed", () => {
+  assert.equal(claimed("TUI.float"), null)
+})
+
+test("a window Omarchy named after a command is matched to that terminal app", () => {
+  assert.equal(claimed("org.omarchy.btop"), "btop")
+  assert.equal(claimed("org.omarchy.foo"), null)
+})
+
+test("the entry's icon wins, and Omarchy's own windows end at its icon", () => {
+  assert.deepEqual([...iconNames("signal", { icon: "signal-desktop" })], ["signal-desktop"])
+  assert.deepEqual([...iconNames("signal", null)], ["signal"])
+  assert.deepEqual([...iconNames("org.omarchy.wifi", null)], ["org.omarchy.wifi", "wifi", "omarchy"])
 })
 
 test("an ordinary window or a missing class claims nothing", () => {
@@ -53,6 +72,7 @@ test("an unmatched web app falls back to its browser", () => {
   const file = "brave-__home_me_Documents_cheat-sheet.html-Default"
   assert.equal(claimed(file), null)
   assert.deepEqual([...browserIds(file)], ["brave-browser", "brave"])
+  assert.deepEqual([...browserIds("chrome-example.com__-Default")], ["google-chrome", "chromium"])
   assert.deepEqual([...browserIds("signal")], [])
   assert.deepEqual([...browserIds("brave-browser")], [])
 })

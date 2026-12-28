@@ -9,8 +9,10 @@
 // "chrome", whichever browser runs them.
 var WEB_APP = /^(chrome|chromium|brave|msedge|vivaldi|helium|opera)-(.*__.*)-(?:Default|Profile_\d+)$/
 
+var OMARCHY = "org.omarchy."
+
 var BROWSER_IDS = {
-  chrome: ["google-chrome"],
+  chrome: ["google-chrome", "chromium"],
   chromium: ["chromium"],
   brave: ["brave-browser", "brave"],
   msedge: ["microsoft-edge"],
@@ -28,20 +30,33 @@ function webHost(address) {
   return address.slice(0, address.indexOf("__"))
 }
 
+// The one entry in the list, or null: with several there is no telling which.
+function only(entries) {
+  return entries.length === 1 ? entries[0] : null
+}
+
+// A terminal app's window carries the app id its launcher passed, or
+// org.omarchy.<command> when Omarchy opened it.
+function terminalEntry(id, entries) {
+  var flagged = entries.filter(function(entry) {
+    return String(entry.execString || "").split(/\s+/).indexOf("--app-id=" + id) !== -1
+  })
+  if (flagged.length > 0) return only(flagged)
+  if (id.indexOf(OMARCHY) !== 0) return null
+  var command = id.slice(OMARCHY.length)
+  return only(entries.filter(function(entry) {
+    var program = String((entry.command || [])[0] || "")
+    return entry.runInTerminal && program.slice(program.lastIndexOf("/") + 1) === command
+  }))
+}
+
 // The desktop entry that launched the window, or null. A web app opened deeper
-// in its site belongs to the only entry on that host; with several, such as
-// iCloud's, there is no telling which. A terminal app carries the app id its
-// launcher passed.
+// in its site belongs to the only entry on that host.
 function claimingEntry(appId, entries) {
   var id = String(appId || "")
   if (!id) return null
   var address = webAddress(id)
-  if (!address) {
-    for (var i = 0; i < entries.length; i++) {
-      if (String(entries[i].execString || "").split(/\s+/).indexOf("--app-id=" + id) !== -1) return entries[i]
-    }
-    return null
-  }
+  if (!address) return terminalEntry(id, entries)
 
   var host = webHost(address)
   var sameHost = []
@@ -50,13 +65,19 @@ function claimingEntry(appId, entries) {
     if (candidate === address) return entries[j]
     if (host && candidate && webHost(candidate) === host) sameHost.push(entries[j])
   }
-  return sameHost.length === 1 ? sameHost[0] : null
+  return only(sameHost)
 }
 
 // Desktop entry ids of the browser running a web app's window.
 function browserIds(appId) {
   var match = WEB_APP.exec(String(appId || ""))
   return match ? BROWSER_IDS[match[1]] : []
+}
+
+// Icon names to try for a window, in order.
+function iconNames(appId, entry) {
+  if (entry && entry.icon) return [entry.icon]
+  return appId.indexOf(OMARCHY) === 0 ? [appId, appId.slice(OMARCHY.length), "omarchy"] : [appId]
 }
 
 // One icon per app, in the order the apps come, and how many are left over.

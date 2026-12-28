@@ -218,14 +218,20 @@ BarWidget {
     return entry
   }
 
+  function iconSource(names) {
+    for (var i = 0; i < names.length; i++) {
+      var source = names[i].charAt(0) === "/" ? Util.fileUrl(names[i]) : Quickshell.iconPath(names[i], true)
+      if (source) return source
+    }
+    return Quickshell.iconPath("application-x-executable", true)
+  }
+
   function appOf(appId) {
     var entry = root.entryFor(appId)
-    var icon = entry && entry.icon ? entry.icon : appId
     return {
       key: entry ? entry.id : appId,
       name: entry && entry.name ? entry.name : appId,
-      source: icon.charAt(0) === "/" ? Util.fileUrl(icon)
-        : (Quickshell.iconPath(icon, true) || Quickshell.iconPath("application-x-executable", true))
+      source: root.iconSource(Icons.iconNames(appId, entry))
     }
   }
 
@@ -448,6 +454,7 @@ BarWidget {
 
           Grid {
             id: strip
+            scale: icons.pressScale
             x: root.vertical ? (parent.width - width) / 2 : 0
             y: root.vertical ? 0 : (parent.height - height) / 2
             columns: root.vertical ? 1 : root.maxIcons + 1
