@@ -7,6 +7,10 @@
 // Three-finger left/right swipes go to BetterWorkspaces.cycle, which reads its
 // settings from the global table at swipe time: changing a setting only
 // rewrites the table, and the gestures are registered once per Lua state.
+//
+// A wrapped swipe steps through what the bar's row lists, in its order: see
+// workspaceIds in Workspaces.qml. o.workspaces.focus records a keybinding
+// expression on every call, so its actions are kept in ws.focus and reused.
 
 var presets = ["slide", "slidefade", "fade", "vertical", "snappy", "instant"]
 
@@ -46,6 +50,7 @@ function lua(settings) {
     "  ws.alwaysShown = " + count,
     "  ws.wrapSwipes = " + wrap,
     "  ws.reverseSwipes = " + reverse,
+    "  ws.focus = ws.focus or {}",
     "  ws.cycle = function(step)",
     "    if ws.reverseSwipes then step = -step end",
     "    if not ws.wrapSwipes then",
@@ -55,19 +60,30 @@ function lua(settings) {
     "    local monitor = hl.get_active_monitor()",
     "    if not monitor then return end",
     "    local base = o.workspaces.workspace_id(monitor, 1) - 1",
-    "    local listed = {}",
+    "    local listed, ids, guests = {}, {}, {}",
     "    for slot = 1, ws.alwaysShown do listed[slot] = true end",
     "    for _, w in ipairs(hl.get_workspaces()) do",
-    "      if not w.special and w.id > base and w.id <= base + 10 then listed[w.id - base] = true end",
+    "      if not w.special and w.id > 0 then",
+    "        if w.id > base and w.id <= base + 10 then listed[w.id - base] = true",
+    "        elseif w.monitor and w.monitor.name == monitor.name then guests[#guests + 1] = w.id end",
+    "      end",
     "    end",
-    "    local slots = {}",
-    "    for slot = 1, 10 do if listed[slot] then slots[#slots + 1] = slot end end",
+    "    for slot = 1, 10 do if listed[slot] then ids[#ids + 1] = base + slot end end",
+    "    table.sort(guests)",
+    "    for _, id in ipairs(guests) do ids[#ids + 1] = id end",
     "    local active = monitor.active_workspace",
-    "    local index = step > 0 and 0 or #slots + 1",
-    "    for i, slot in ipairs(slots) do",
-    "      if active and active.id == base + slot then index = i end",
+    "    local index = step > 0 and 0 or #ids + 1",
+    "    for i, id in ipairs(ids) do",
+    "      if active and active.id == id then index = i end",
     "    end",
-    "    o.workspaces.focus(slots[(index - 1 + step) % #slots + 1])()",
+    "    local target = ids[(index - 1 + step) % #ids + 1]",
+    "    local slot = target - base",
+    "    if slot < 1 or slot > 10 then",
+    "      hl.dispatch(hl.dsp.focus({ workspace = tostring(target) }))",
+    "      return",
+    "    end",
+    "    ws.focus[slot] = ws.focus[slot] or o.workspaces.focus(slot)",
+    "    ws.focus[slot]()",
     "  end",
     "  if not ws.installed then",
     "    ws.installed = true",
