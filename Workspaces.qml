@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.Commons
 import qs.Ui
 import "Hypr.js" as Hypr
+import "Icons.js" as Icons
 
 BarWidget {
   id: root
@@ -26,6 +27,7 @@ BarWidget {
   readonly property bool reverseSwipes: setting("reverseSwipes", false) === true
   readonly property bool wrapScroll: setting("wrapScroll", false) === true
   readonly property string labels: setting("labels", "numbers") === "dots" ? "dots" : "numbers"
+  readonly property bool appIcons: setting("appIcons", false) === true
 
   function setOption(key, value) {
     var entry = { id: root.entryId }
@@ -204,6 +206,45 @@ BarWidget {
     }
   }
 
+  // ---- App icons: one for each app with a window on the workspace.
+  readonly property int maxIcons: 4
+  readonly property real iconSize: Style.bar.iconCanvas
+
+  function entryFor(appId) {
+    var entry = DesktopEntries.heuristicLookup(appId)
+      || Icons.claimingEntry(appId, DesktopEntries.applications.values)
+    var browsers = entry ? [] : Icons.browserIds(appId)
+    for (var i = 0; i < browsers.length && !entry; i++) entry = DesktopEntries.byId(browsers[i])
+    return entry
+  }
+
+  function iconSource(names) {
+    for (var i = 0; i < names.length; i++) {
+      var source = names[i].charAt(0) === "/" ? Util.fileUrl(names[i]) : Quickshell.iconPath(names[i], true)
+      if (source) return source
+    }
+    return Quickshell.iconPath("application-x-executable", true)
+  }
+
+  function appOf(appId) {
+    var entry = root.entryFor(appId)
+    return {
+      key: entry ? entry.id : appId,
+      name: entry && entry.name ? entry.name : appId,
+      source: root.iconSource(Icons.iconNames(appId, entry))
+    }
+  }
+
+  function appsOn(workspace) {
+    var apps = []
+    var windows = root.appIcons && workspace ? workspace.toplevels.values : []
+    for (var i = 0; i < windows.length; i++) {
+      var window = windows[i].wayland
+      if (window && window.appId) apps.push(root.appOf(window.appId))
+    }
+    return Icons.group(apps, root.maxIcons)
+  }
+
   // A wheel notch moves one entry along the row, and a touchpad adds up its
   // smaller deltas until they make a notch's worth.
   property real wheelAccumulator: 0
@@ -362,35 +403,90 @@ BarWidget {
     Repeater {
       model: root.workspaceIds()
 
-      WidgetButton {
+      Grid {
+        id: cell
         required property int modelData
+        required property int index
 
         readonly property var workspace: root.workspaceById(modelData)
         readonly property bool occupied: workspace !== null && workspace.toplevels.values.length > 0
         readonly property bool shown: root.monitor !== null && root.monitor.activeWorkspace !== null && root.monitor.activeWorkspace.id === modelData
         readonly property int slot: root.slotOf(modelData)
         readonly property bool firstGuest: root.blockOf(modelData) !== root.block && index > 0 && root.blockOf(root.workspaceIds()[index - 1]) === root.block
-        required property int index
+        readonly property var apps: root.appsOn(workspace)
 
-        // A gap sets visiting workspaces apart from the monitor's own.
-        Layout.leftMargin: firstGuest && !root.vertical ? Style.space(6) : 0
-        Layout.topMargin: firstGuest && root.vertical ? Style.space(6) : 0
-
-        bar: root.bar
-        text: shown ? root.modeGlyph(root.activeMode)
-          : (root.labels === "dots" ? "●" : (slot === root.slots ? "0" : String(slot)))
-        tooltipText: strings.t("tooltip")
-        opacity: occupied || shown ? 1 : 0.5
-        horizontalMargin: 6
-        verticalPadding: 6
-        fixedWidth: root.vertical ? root.barSize : Style.space(20)
-        fixedHeight: root.barSize
-        onPressed: function(mouseButton) {
+        function press(mouseButton) {
           if (mouseButton === Qt.RightButton) root.togglePanel()
           else if (shown) root.cycleLayout()
           else root.focusWorkspace(modelData)
         }
-        onWheelMoved: function(delta) { root.scrollWorkspaces(delta) }
+
+        columns: root.vertical ? 1 : 2
+        // A gap sets visiting workspaces apart from the monitor's own.
+        Layout.leftMargin: firstGuest && !root.vertical ? Style.space(6) : 0
+        Layout.topMargin: firstGuest && root.vertical ? Style.space(6) : 0
+
+        WidgetButton {
+          bar: root.bar
+          text: cell.shown ? root.modeGlyph(root.activeMode)
+            : (root.labels === "dots" ? "●" : (cell.slot === root.slots ? "0" : String(cell.slot)))
+          tooltipText: strings.t("tooltip")
+          opacity: cell.occupied || cell.shown ? 1 : 0.5
+          horizontalMargin: 6
+          verticalPadding: 6
+          fixedWidth: root.vertical ? root.barSize : Style.space(20)
+          fixedHeight: root.barSize
+          onPressed: function(mouseButton) { cell.press(mouseButton) }
+          onWheelMoved: function(delta) { root.scrollWorkspaces(delta) }
+        }
+
+        // The icons are one button, for the same workspace as the number.
+        WidgetButton {
+          id: icons
+          bar: root.bar
+          hasVisualContent: cell.apps.shown.length > 0
+          labelVisible: false
+          tooltipText: cell.apps.names
+          fixedWidth: root.vertical ? root.barSize : strip.width + Style.space(6)
+          fixedHeight: root.vertical ? strip.height + Style.space(6) : root.barSize
+          onPressed: function(mouseButton) { cell.press(mouseButton) }
+          onWheelMoved: function(delta) { root.scrollWorkspaces(delta) }
+
+          Grid {
+            id: strip
+            scale: icons.pressScale
+            x: root.vertical ? (parent.width - width) / 2 : 0
+            y: root.vertical ? 0 : (parent.height - height) / 2
+            columns: root.vertical ? 1 : root.maxIcons + 1
+            spacing: Style.space(4)
+            horizontalItemAlignment: Grid.AlignHCenter
+            verticalItemAlignment: Grid.AlignVCenter
+
+            Repeater {
+              model: cell.apps.shown
+
+              Image {
+                required property var modelData
+                width: root.iconSize
+                height: root.iconSize
+                fillMode: Image.PreserveAspectFit
+                // Decoded at physical pixels, or PNG icons blur on HiDPI.
+                sourceSize.width: Math.round(width * Screen.devicePixelRatio)
+                sourceSize.height: Math.round(height * Screen.devicePixelRatio)
+                source: modelData.source
+              }
+            }
+
+            Text {
+              visible: cell.apps.more > 0
+              textFormat: Text.PlainText
+              text: "+" + cell.apps.more
+              color: icons.foreground
+              font.family: icons.fontFamily
+              font.pixelSize: Style.font.caption
+            }
+          }
+        }
       }
     }
   }

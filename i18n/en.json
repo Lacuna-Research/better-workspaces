@@ -7,6 +7,8 @@
   "wrapSwipes.description": "Swiping right on the last workspace goes to the first, and left on the first goes to the last.",
   "wrapScroll": "Wrap scrolling on the bar",
   "wrapScroll.description": "Scrolling over the workspace row loops around instead of stopping at the ends.",
+  "appIcons": "App icons",
+  "appIcons.description": "Each workspace shows the apps open on it.",
   "labels": "Labels",
   "labels.numbers": "Numbers",
   "labels.dots": "Dots",

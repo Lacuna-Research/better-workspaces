@@ -9,6 +9,9 @@ configure. Right-click the row to open its settings panel:
   the first, and left on the first goes to the last.
 - **Reverse swipe direction**: swipe left for the next workspace.
 - **Wrap scrolling on the bar**: the mouse wheel over the row loops around.
+- **App icons**: each workspace shows the apps open on it, one icon per app,
+  and "+2" when there are more than four. Hover them for their names. Off
+  until you turn it on.
 - **Labels**: numbers or dots.
 - **Switch animation**: Slide, Slide & Fade, Fade, Vertical Slide, Snappy, or
   Instant.
@@ -38,13 +41,14 @@ from a terminal too:
 ```bash
 omarchy bar set lacuna.workspaces alwaysShown 7
 omarchy bar set lacuna.workspaces reverseSwipes true --json
+omarchy bar set lacuna.workspaces appIcons true --json
 omarchy bar set lacuna.workspaces animation fade
 ```
 
 The plugin is a clone of Omarchy's built-in `omarchy.workspaces` widget
 (`omarchy plugin clone`). Compare it with Omarchy's version after updates.
 
-The swipe code in `Hypr.js` has tests, which need Node and `lua`:
+The swipe code (`Hypr.js`) and the icon matching (`Icons.js`) have tests, which need Node and `lua`:
 
 ```bash
 node --test tests/*.test.mjs
