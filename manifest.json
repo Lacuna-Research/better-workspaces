@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "lacuna.workspaces",
   "name": "Better Workspaces",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "author": "Lacuna Research",
-  "description": "The bar's workspace row, with a settings panel: how many workspaces always show, wrap-around and direction for three-finger swipes and for scrolling the row, numbers or dots, and the workspace switch animation. Right-click the row to open it.",
+  "description": "The bar's workspace row, with a settings panel: how many workspaces always show, wrap-around and direction for three-finger swipes and for scrolling the row, icons for the apps on each workspace, numbers or dots, and the workspace switch animation. Right-click the row to open it.",
   "kinds": [
     "bar-widget"
   ],
@@ -25,6 +25,7 @@
       "alwaysShown": 5,
       "wrapSwipes": true,
       "wrapScroll": false,
+      "appIcons": false,
       "labels": "numbers",
       "reverseSwipes": false,
       "animation": "slide"
@@ -55,6 +56,12 @@
         "key": "wrapScroll",
         "type": "boolean",
         "label": "Scrolling the row wraps around",
+        "defaultValue": false
+      },
+      {
+        "key": "appIcons",
+        "type": "boolean",
+        "label": "Show the apps open on each workspace",
         "defaultValue": false
       },
       {

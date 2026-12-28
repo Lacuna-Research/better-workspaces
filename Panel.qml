@@ -25,12 +25,13 @@ Panel {
   readonly property bool reverseSwipes: hostWidget ? hostWidget.reverseSwipes : false
   readonly property bool wrapScroll: hostWidget ? hostWidget.wrapScroll : false
   readonly property string labels: hostWidget ? hostWidget.labels : "numbers"
+  readonly property bool appIcons: hostWidget ? hostWidget.appIcons : false
 
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color accent: Commons.Color.accent
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
-  readonly property int rowCount: 6
+  readonly property int rowCount: 7
   property int cursor: 0
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
@@ -63,8 +64,9 @@ Panel {
     if (row === 1) set("wrapSwipes", !wrapSwipes)
     else if (row === 2) set("reverseSwipes", !reverseSwipes)
     else if (row === 3) set("wrapScroll", !wrapScroll)
-    else if (row === 4) set("labels", labels === "dots" ? "numbers" : "dots")
-    else if (row === 5 && panel.loadedContent) panel.loadedContent.animationDropdown.toggle()
+    else if (row === 4) set("appIcons", !appIcons)
+    else if (row === 5) set("labels", labels === "dots" ? "numbers" : "dots")
+    else if (row === 6 && panel.loadedContent) panel.loadedContent.animationDropdown.toggle()
   }
 
   function adjust(row, dx) {
@@ -72,8 +74,9 @@ Panel {
     else if (row === 1) set("wrapSwipes", dx > 0)
     else if (row === 2) set("reverseSwipes", dx > 0)
     else if (row === 3) set("wrapScroll", dx > 0)
-    else if (row === 4) set("labels", dx > 0 ? "dots" : "numbers")
-    else if (row === 5) stepAnimation(dx)
+    else if (row === 4) set("appIcons", dx > 0)
+    else if (row === 5) set("labels", dx > 0 ? "dots" : "numbers")
+    else if (row === 6) stepAnimation(dx)
   }
 
   function open() {
@@ -220,6 +223,19 @@ Panel {
           onClicked: { root.cursor = 3; root.activate(3) }
         }
 
+        Toggle {
+          width: parent.width
+          label: strings.t("appIcons")
+          description: strings.t("appIcons.description")
+          foreground: root.foreground
+          accent: root.accent
+          fontFamily: root.fontFamily
+          checked: root.appIcons
+          hasCursor: root.cursor === 4
+          onHovered: function(h) { if (h) root.cursor = 4 }
+          onClicked: { root.cursor = 4; root.activate(4) }
+        }
+
         // ---- Labels
         Item {
           width: parent.width
@@ -248,9 +264,9 @@ Panel {
             foreground: root.foreground
             accent: root.accent
             fontFamily: root.fontFamily
-            cursorIndex: root.cursor === 4 ? (root.labels === "dots" ? 1 : 0) : -1
-            onChanged: function(v) { root.cursor = 4; root.set("labels", v) }
-            onHovered: function(index, isHovered) { if (isHovered) root.cursor = 4 }
+            cursorIndex: root.cursor === 5 ? (root.labels === "dots" ? 1 : 0) : -1
+            onChanged: function(v) { root.cursor = 5; root.set("labels", v) }
+            onHovered: function(index, isHovered) { if (isHovered) root.cursor = 5 }
           }
         }
 
@@ -282,9 +298,9 @@ Panel {
             foreground: root.foreground
             accent: root.accent
             fontFamily: root.fontFamily
-            hasCursor: root.cursor === 5
-            onHovered: function(h) { if (h) root.cursor = 5 }
-            onChanged: function(v) { root.cursor = 5; root.setAnimation(v) }
+            hasCursor: root.cursor === 6
+            onHovered: function(h) { if (h) root.cursor = 6 }
+            onChanged: function(v) { root.cursor = 6; root.setAnimation(v) }
           }
         }
 
