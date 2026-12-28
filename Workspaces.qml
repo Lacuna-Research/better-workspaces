@@ -470,9 +470,12 @@ BarWidget {
                 width: root.iconSize
                 height: root.iconSize
                 fillMode: Image.PreserveAspectFit
-                // Decoded at physical pixels, or PNG icons blur on HiDPI.
-                sourceSize.width: Math.round(width * Screen.devicePixelRatio)
-                sourceSize.height: Math.round(height * Screen.devicePixelRatio)
+                // Decoded at physical pixels, or PNG icons blur on HiDPI. The
+                // window knows a fractional scale; Screen rounds 1.25 up to 2,
+                // and shrinking that bitmap on draw leaves jagged icons.
+                readonly property real pixelRatio: QsWindow.window?.devicePixelRatio ?? Screen.devicePixelRatio
+                sourceSize.width: Math.round(width * pixelRatio)
+                sourceSize.height: Math.round(height * pixelRatio)
                 source: modelData.source
               }
             }
